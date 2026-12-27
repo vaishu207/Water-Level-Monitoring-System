@@ -1,0 +1,91 @@
+#include <Servo.h>  		//library untuk servo
+#include <LiquidCrystal.h>	//library untuk LCD
+const int trig = 2, echo = 3; 
+int z; 
+int red=A0,orange=A1,yellow=A2,green=A3;	//mendeklarasikan variabel dengan nama Red, orange, Yellow, dan Green dengan pin A0, A1, A2, A3
+int buzzer=7; 
+int duration, Distanceincm; 
+Servo myservo;	// variable to store the data position
+LiquidCrystal lcd(13, 12, 11, 10, 9, 8);	
+
+void setup() {
+  lcd.begin(16, 2);	//16 = Column, 2 = Line
+  pinMode(trig, OUTPUT); //set the mode of the trig as OUTPUT
+  pinMode(echo, INPUT);	//set the mode of the echo as INPUT
+  pinMode(red, OUTPUT);	//set the mode from red as OUTPUT
+  pinMode(yellow, OUTPUT);	//set the mode from yellow as OUTPUT
+  pinMode(green, OUTPUT);	//set the mode from green as OUTPUT
+  pinMode(orange, OUTPUT);	//set the mode from orange as OUTPUT
+  digitalWrite(green, HIGH);	//makes the green variable value HIGH
+  myservo.attach(4);	//The servo motor cable data signal is connected to pin 4 of the Arduino
+  
+}
+
+void loop() {
+  
+  digitalWrite(trig, HIGH);	
+  delay(15);	
+  digitalWrite(trig, LOW);	
+  duration = pulseIn(echo, HIGH);	
+  Distanceincm = (duration / 58.2);	
+  z=335-Distanceincm; 
+  lcd.setCursor(0, 0);	
+  lcd.print("Height : ");	
+  lcd.print(z); 
+  delay(1000); 
+  
+  if (Distanceincm > 240) {
+    lcd.clear(); 
+    lcd.setCursor(0, 1);	
+    lcd.print("Condition: Safe  "); 
+    digitalWrite(red, LOW);
+    digitalWrite(orange, LOW);
+    digitalWrite(yellow, LOW);
+    digitalWrite(green, HIGH);
+    noTone(buzzer);	
+    myservo.write(0);
+    delay(20);	
+    
+  }
+  if (Distanceincm > 160 && Distanceincm <= 240 ) {
+    lcd.setCursor(0, 1);	
+    lcd.print("Low");   
+    digitalWrite(red, LOW);
+    digitalWrite(orange, LOW);
+    digitalWrite(yellow, HIGH);
+    digitalWrite(green, LOW);
+    noTone(buzzer);	
+    myservo.write(30);	
+    delay(20);	
+  }
+  if (Distanceincm > 80 && Distanceincm <= 160) { 
+    lcd.setCursor(0, 1);
+    lcd.print("Medium");	 
+    digitalWrite(red, LOW);
+    digitalWrite(orange,HIGH);
+    digitalWrite(yellow, LOW);
+    digitalWrite(green, LOW);
+    noTone(buzzer);
+    myservo.write(60);	
+    delay(20);
+  }
+  if (Distanceincm > 0 && Distanceincm <= 80) {
+    lcd.setCursor(0, 1);	
+    lcd.print("DANGER!!");   
+    digitalWrite(red, HIGH);
+    digitalWrite(orange,LOW);
+    digitalWrite(yellow, LOW);
+    digitalWrite(green, LOW);
+     
+    myservo.write(90);
+    buzz();
+    delay(20);	
+  }
+ 
+}
+
+void buzz(){
+	tone(buzzer,2000,250); 
+  	delay(300);	
+}
+
